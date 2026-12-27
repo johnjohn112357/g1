@@ -30,8 +30,9 @@ Aggregator: GDELT DOC 2.0 (not itself a primary source).
 Feeds are opportunistic, not guaranteed. The catalogue is a maintained starting set—not all internet sources. Sources may move/retire endpoints, block automated requests, publish only selected content, or be delayed. Feed health is displayed.
 
 ## Deployment and collection
+- **Operational status (27 December 2026):** see [STATUS.md](STATUS.md). The Render web service is reported live, but its linked Free PostgreSQL database is suspended by billing and the independent GitHub Actions collector currently fails because the required `GIW_DATABASE_URL` Actions secret is empty or absent. Do not assume durable collection or archive persistence is operating.
 - Web service is Render Free in Frankfurt; it can sleep when idle and cold-start on next request.
-- Existing Render PostgreSQL is Free and has a stated expiry of **13 December 2026**; export/upgrade before that if you need durable retention.
+- Existing Render PostgreSQL is Free and its recorded expiry was **13 December 2026**; it is now reported suspended. Do not assume that historical data is recoverable until an export/backup path is verified.
 - Database connection is provisioned by the Render Blueprint. Confirm service environment contains DATABASE_URL and `/api/health` reports database=true.
 - A no-cost in-process collector runs about every 15 minutes while the web instance is awake. Render Free suspends the web instance after inactivity, so collection pauses while it sleeps and resumes after traffic. This is best-effort, not an always-on SLA. A continuously running collector requires paid always-on infrastructure or an external scheduler.
 - Do not activate paid resources without explicit cost approval.
@@ -95,6 +96,6 @@ The web process is deliberately not the collector. `.github/workflows/collect.ym
 5. Set Render web-service environment variable `GIW_DATABASE_URL` to the same Neon connection string. GIW prefers this variable over legacy `DATABASE_URL`. Redeploy/restart, then check `/api/health`, `/api/events`, evidence, archive and history.
 6. Only after verification, retain or remove the old Render database deliberately. Do not delete it before confirming the new archive and revisions.
 
-The Render collector is disabled (`GIW_BACKGROUND_COLLECTOR=false`); the old Render database remains configured as a fallback until `GIW_DATABASE_URL` is added. The former keep-awake workflow was removed: Render can sleep without interrupting scheduled collection.
+The Render collector is disabled (`GIW_BACKGROUND_COLLECTOR=false`). The Render service has a `GIW_DATABASE_URL` environment-variable name, but its value was not inspected; this does not establish that it points to a working external database. The independent GitHub Actions collector is currently blocked because its repository secret `GIW_DATABASE_URL` is empty or absent (verified from the latest workflow run). Do not describe scheduled collection as operational until the workflow succeeds and persistence is checked.
 
 **Migration caveat:** this is an operator-run one-time migration; this repository cannot create a Neon account/project or access its credentials. Do not put either database URL in chat, source code, or logs.
